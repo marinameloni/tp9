@@ -50,3 +50,32 @@ Quand on demande le score en cours de partie, on considère que tous les prochai
 - La qualité du code (choix des identificateurs, indentation, respect des règles de nommage, commentaires...)
 - La complétude et la qualité des tests unitaires, qui doivent démontrer que l'implémentation est correcte
 - La couverture de test
+
+## Réalisation
+
+### Conception
+
+![Diagramme de classes](./doc/diagramme_classes.svg)
+
+(source PlantUML : [doc/diagramme_classes.puml](./doc/diagramme_classes.puml))
+
+- `PartieMonoJoueur` (classe principale) crée les 10 tours, transmet chaque lancer au tour courant et additionne les points des tours.
+- `Tour` représente un tour normal (n°1 à n°9) : il enregistre ses lancers, vérifie qu'ils sont possibles, sait s'il est terminé, s'il s'agit d'un strike ou d'un spare, et calcule ses points.
+  Chaque tour connaît le tour suivant : pour son bonus, il lui demande les quilles des 1 (spare) ou 2 (strike) prochains lancers ; si le tour suivant est un strike, celui-ci va chercher le lancer manquant dans le tour d'après.
+- `DernierTour` (sous-classe de `Tour`) redéfinit uniquement ce qui change au tour n°10 : jusqu'à 3 lancers, quilles redressées après un strike ou un spare, pas de bonus.
+
+Un nombre de quilles impossible (négatif, ou supérieur au nombre de quilles encore debout) est refusé par une `IllegalArgumentException` ; un lancer après la fin de la partie provoque une `IllegalStateException`.
+
+### Tests et couverture
+
+- `GameRunTest` et `SinglePlayerGameTest` : jeux de test fournis, conservés sans modification.
+- `PartieMonoJoueurTest` : tests complémentaires de la partie (exemple de la feuille de score, partie complète, dernier tour, lancers invalides...).
+- `TourTest` et `DernierTourTest` : tests unitaires de chaque classe de tour.
+
+Lancer les tests et générer le rapport de couverture JaCoCo :
+
+```
+./mvnw verify
+```
+
+Le rapport est produit dans `target/site/jacoco_test/index.html`.
